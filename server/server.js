@@ -12,7 +12,13 @@ app.use(cors({ origin: process.env.ALLOWED_ORIGIN || '*' }));
 app.use(express.json());
 
 const transporter = nodemailer.createTransport({
-  service: 'gmail',
+  host: 'smtp.gmail.com',
+  port: 465,
+  secure: true,
+  // Render's outbound network resolves smtp.gmail.com to an IPv6 address
+  // it can't actually route, causing every connection to hang and time
+  // out. Forcing IPv4 here fixes that.
+  family: 4,
   auth: {
     user: process.env.GMAIL_USER,
     pass: process.env.GMAIL_APP_PASSWORD,
