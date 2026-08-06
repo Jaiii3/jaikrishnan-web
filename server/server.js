@@ -2,7 +2,7 @@ require('dotenv').config();
 
 const express = require('express');
 const cors = require('cors');
-const nodemailer = require('nodemailer');
+const { Resend } = require('resend');
 const { pool, saveMessage, markEmailSent, listMessages } = require('./db');
 
 const app = express();
@@ -11,19 +11,9 @@ const PORT = process.env.PORT || 5000;
 app.use(cors({ origin: process.env.ALLOWED_ORIGIN || '*' }));
 app.use(express.json());
 
-const transporter = nodemailer.createTransport({
-  host: 'smtp.gmail.com',
-  port: 465,
-  secure: true,
-  // Render's outbound network resolves smtp.gmail.com to an IPv6 address
-  // it can't actually route, causing every connection to hang and time
-  // out. Forcing IPv4 here fixes that.
-  family: 4,
-  auth: {
-    user: process.env.GMAIL_USER,
-    pass: process.env.GMAIL_APP_PASSWORD,
-  },
-});
+// SMTP (nodemailer) connections from Render's free tier time out — outbound
+// SMTP ports are blocked. Resend sends over HTTPS instead, which isn't.
+const resend = new Resend(process.env.RESEND_API_KEY);
 
 function isValidEmail(email) {
   return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
@@ -53,13 +43,14 @@ app.post('/api/contact', async (req, res) => {
   }
 
   try {
-    await transporter.sendMail({
-      from: process.env.GMAIL_USER,
-      to: process.env.CONTACT_RECEIVER || process.env.GMAIL_USER,
+    const { error } = await resend.emails.send({
+      from: 'Portfolio Contact <onboarding@resend.dev>',
+      to: process.env.CONTACT_RECEIVER,
       replyTo: email,
       subject: `Portfolio contact from ${name}`,
       text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
     });
+    if (error) throw new Error(error.message);
     await markEmailSent(saved.id);
   } catch (err) {
     console.error('Saved message but email failed:', err.message);
