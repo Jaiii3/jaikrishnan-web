@@ -1,3 +1,11 @@
+export const certifications = [
+  'Qspiders — Python FullStack Development Course',
+  'Infosys Springboard — SQL Case Study and Workshop',
+  'Udemy — Python Web Developer Masterclass',
+  'Udemy — HTML and CSS for Web Designers',
+  'NPTEL — Deep Learning',
+]
+
 export const education = [
   {
     id: 'annamalai',

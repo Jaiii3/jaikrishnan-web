@@ -1,0 +1,18 @@
+export const palette = {
+  paper: '#DADADA',
+  paperDeep: '#CDCDCD',
+  paperCard: '#D6D6D6',
+  ink: '#111111',
+  inkMuted: '#4A4A4A',
+  black: '#000000',
+  surface: '#0E0E0E',
+  surfaceRaised: '#1A1A1A',
+  surfaceStrong: '#262626',
+  text: '#F4F4F4',
+  textMuted: '#A3A3A3',
+  textDim: '#6F6F6F',
+  hairline: 'rgba(255, 255, 255, 0.14)',
+  hairlineStrong: 'rgba(255, 255, 255, 0.28)',
+  success: '#4ADE80',
+  error: '#F87171',
+}

@@ -1,6 +1,9 @@
+import { motion } from 'framer-motion'
+
 const variants = {
-  primary: 'bg-accent-gradient text-base font-semibold hover:opacity-90',
-  secondary: 'border border-border bg-surface/60 text-text-primary hover:border-accent-indigo/60',
+  primary: 'bg-text-primary text-ink hover:bg-paper',
+  secondary: 'border border-border-strong text-text-primary hover:border-text-primary',
+  ink: 'bg-ink text-text-primary hover:bg-canvas',
   ghost: 'text-text-muted hover:text-text-primary',
 }
 
@@ -17,19 +20,25 @@ export default function Button({
   disabled = false,
   children,
 }) {
-  const classes = `inline-flex items-center justify-center gap-2 rounded-full px-6 py-3 text-sm transition-all duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`
+  const classes = `group inline-flex min-h-11 items-center justify-center gap-2 rounded-full px-6 py-3 text-sm font-medium transition-colors duration-200 disabled:cursor-not-allowed disabled:opacity-50 ${variants[variant]} ${className}`
+
+  const motionProps = {
+    whileHover: disabled ? undefined : { y: -1 },
+    whileTap: disabled ? undefined : { y: 0, scale: 0.98 },
+    transition: { duration: 0.15 },
+  }
 
   if (as === 'button') {
     return (
-      <button type={type || 'button'} onClick={onClick} disabled={disabled} className={classes}>
+      <motion.button type={type || 'button'} onClick={onClick} disabled={disabled} className={classes} {...motionProps}>
         {children}
-      </button>
+      </motion.button>
     )
   }
 
   return (
-    <a href={href} onClick={onClick} download={download} target={target} rel={rel} className={classes}>
+    <motion.a href={href} onClick={onClick} download={download} target={target} rel={rel} className={classes} {...motionProps}>
       {children}
-    </a>
+    </motion.a>
   )
 }

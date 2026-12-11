@@ -8,13 +8,237 @@
   }
 
   body {
-    @apply bg-base text-text-primary font-sans;
+    @apply bg-canvas font-sans text-text-primary antialiased;
+    /* Poppins everywhere. Also set here so a running dev server picks it up without a restart. */
+    font-family: 'Poppins', sans-serif;
     margin: 0;
+  }
+
+  ::selection {
+    @apply bg-text-primary text-canvas;
+  }
+
+  /* White ring between two black rings, so focus stays visible on the grey hero and the black sections. */
+  :focus-visible {
+    outline: 2px solid theme('colors.text-primary');
+    outline-offset: 2px;
+    box-shadow: 0 0 0 6px theme('colors.canvas');
+  }
+
+  /* Browser autofill paints a pale blue fill and dark text. Keep the dark field and light text instead. */
+  input:-webkit-autofill,
+  input:-webkit-autofill:hover,
+  input:-webkit-autofill:focus,
+  textarea:-webkit-autofill {
+    -webkit-text-fill-color: theme('colors.text-primary');
+    caret-color: theme('colors.text-primary');
+    box-shadow: 0 0 0 1000px theme('colors.surface.raised') inset;
+    transition: background-color 9999s ease-out 0s;
+  }
+
+  ::-webkit-scrollbar {
+    width: 10px;
+  }
+
+  ::-webkit-scrollbar-track {
+    @apply bg-canvas;
+  }
+
+  ::-webkit-scrollbar-thumb {
+    @apply rounded-full bg-surface-strong;
+  }
+
+  ::-webkit-scrollbar-thumb:hover {
+    @apply bg-text-dim;
   }
 }
 
 @layer utilities {
-  .text-gradient {
-    @apply bg-accent-gradient bg-clip-text text-transparent;
+  .font-wide {
+    font-stretch: 104%;
+  }
+
+  .font-extra-wide {
+    font-stretch: 125%;
+  }
+
+  /* Poppins is the display face (headings, titles, the name). Kept here too so a running dev server picks it up without a restart. */
+  .font-display,
+  .font-sans,
+  .font-poppins {
+    font-family: 'Poppins', sans-serif;
+  }
+
+  /* Large one-line section title (about 51px at 1024 wide, 72px at 1440, 80px max). */
+  .text-section {
+    font-size: clamp(2.25rem, 5vw, 5rem);
+    line-height: 1.15;
+    letter-spacing: -0.04em;
+  }
+
+  /* Glossy glass: a frosted fill, a bright top edge and a soft highlight across the upper half. */
+  .glass-light {
+    background-color: theme('colors.text-primary / 70%');
+    background-image:
+      linear-gradient(to bottom, rgb(255 255 255 / 95%), rgb(255 255 255 / 35%) 48%, transparent 52%),
+      linear-gradient(to bottom, transparent 60%, theme('colors.ink.DEFAULT / 4%'));
+    border: 1px solid rgb(255 255 255 / 85%);
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 -1px 0 theme('colors.ink.DEFAULT / 10%'),
+      0 1px 2px theme('colors.ink.DEFAULT / 8%'),
+      0 14px 32px -12px theme('colors.ink.DEFAULT / 32%');
+    -webkit-backdrop-filter: blur(20px) saturate(170%);
+    backdrop-filter: blur(20px) saturate(170%);
+  }
+
+  .glass-dark {
+    background-color: theme('colors.surface.raised / 72%');
+    background-image: linear-gradient(to bottom, theme('colors.text-primary / 14%'), transparent 55%);
+    border: 1px solid theme('colors.text-primary / 16%');
+    box-shadow:
+      inset 0 1px 0 theme('colors.text-primary / 22%'),
+      0 12px 32px -12px theme('colors.canvas / 70%');
+    -webkit-backdrop-filter: blur(20px) saturate(160%);
+    backdrop-filter: blur(20px) saturate(160%);
+  }
+
+  /* Gradient text that sweeps across the word (nav hover). Ink version for light glass, light version for dark glass. */
+  .text-gradient-ink,
+  .text-gradient-light {
+    background-size: 200% auto;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: text-sweep 1.6s linear infinite;
+  }
+
+  .text-gradient-ink {
+    background-image: linear-gradient(
+      90deg,
+      theme('colors.ink.DEFAULT'),
+      theme('colors.text-dim') 50%,
+      theme('colors.ink.DEFAULT')
+    );
+  }
+
+  .text-gradient-light {
+    background-image: linear-gradient(
+      90deg,
+      theme('colors.text-primary'),
+      theme('colors.text-dim') 50%,
+      theme('colors.text-primary')
+    );
+  }
+
+  /* Glossy ink text: a bright glint travels across the letters (contact rows on hover). */
+  .text-gloss {
+    background-image: linear-gradient(
+      100deg,
+      theme('colors.ink.DEFAULT') 0%,
+      theme('colors.ink.DEFAULT') 40%,
+      #ffffff 50%,
+      theme('colors.ink.DEFAULT') 60%,
+      theme('colors.ink.DEFAULT') 100%
+    );
+    background-size: 250% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: gloss-sweep 1.4s linear infinite;
+  }
+
+  @keyframes gloss-sweep {
+    from {
+      background-position: 100% 0;
+    }
+    to {
+      background-position: 0% 0;
+    }
+  }
+
+  /* Glossy buttons: a soft highlight on the top half, a bright top edge and a gentle drop shadow. */
+  .gloss-ink {
+    background-color: theme('colors.ink.DEFAULT');
+    background-image: linear-gradient(to bottom, theme('colors.text-primary / 22%'), transparent 55%);
+    box-shadow:
+      inset 0 1px 0 theme('colors.text-primary / 35%'),
+      inset 0 -1px 0 theme('colors.canvas / 50%'),
+      0 10px 24px -10px theme('colors.ink.DEFAULT / 60%');
+  }
+
+  .gloss-light {
+    background-color: theme('colors.text-primary');
+    background-image:
+      linear-gradient(to bottom, #fff, rgb(255 255 255 / 70%) 46%, transparent 54%),
+      linear-gradient(to bottom, theme('colors.text-primary'), theme('colors.paper.deep'));
+    box-shadow:
+      inset 0 1px 0 #fff,
+      inset 0 -2px 3px theme('colors.ink.DEFAULT / 10%'),
+      inset 0 0 0 1px theme('colors.ink.DEFAULT / 6%'),
+      0 10px 24px -10px theme('colors.canvas / 70%');
+  }
+
+  .mask-fade-y {
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+    mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 86%, transparent);
+  }
+
+  .no-scrollbar {
+    scrollbar-width: none;
+  }
+
+  .no-scrollbar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .no-backdrop {
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
+  }
+
+  .mask-fade-x {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+}
+
+@keyframes text-sweep {
+  to {
+    background-position: -200% center;
+  }
+}
+
+/* Two identical rows slide left by one row's width, so the loop has no visible seam. */
+@keyframes marquee {
+  to {
+    transform: translateX(-50%);
+  }
+}
+
+@layer utilities {
+  .animate-marquee {
+    animation: marquee 40s linear infinite;
+  }
+
+  .animate-marquee:hover {
+    animation-play-state: paused;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  .animate-marquee {
+    animation: none;
+    flex-shrink: 1;
+    width: 100%;
+  }
+
+  .text-gradient-ink,
+  .text-gradient-light {
+    animation: none;
   }
 }
